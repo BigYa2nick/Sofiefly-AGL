@@ -1,0 +1,8 @@
+{
+  "name": "sophiefly-frontend",
+  "version": "1.0.0",
+  "description": "SophieFly — Dashboard de démonstration (dark mode)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.18.2" }
+}

@@ -1,0 +1,10 @@
+# Ajouter ce bloc dans le docker-compose.yml principal sous "services:"
+
+  frontend:
+    build: ./frontend
+    container_name: sophiefly_frontend
+    ports:
+      - "3000:3000"
+    networks:
+      - sophiefly_net
+    restart: on-failure

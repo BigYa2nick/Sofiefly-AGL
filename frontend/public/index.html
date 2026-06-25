@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SophieFly — Dashboard SI</title>
+  <style>
+    :root {
+      --bg:        #0F1117;
+      --surface:   #1A1D27;
+      --surface2:  #22263A;
+      --border:    #2E3250;
+      --accent:    #6C63FF;
+      --accent2:   #3ECF8E;
+      --warn:      #F59E0B;
+      --danger:    #EF4444;
+      --text:      #E2E8F0;
+      --text2:     #94A3B8;
+      --text3:     #64748B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      position: fixed; top: 0; left: 0; width: 220px; height: 100vh;
+      background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 24px 16px; gap: 8px; z-index: 100;
+    }
+    .sidebar-logo {
+      font-size: 20px; font-weight: 700; color: var(--accent);
+      margin-bottom: 24px; padding-left: 8px; letter-spacing: -0.5px;
+    }
+    .sidebar-logo span { color: var(--text2); font-weight: 400; font-size: 11px; display: block; margin-top: 2px; letter-spacing: 0; }
+    .nav-btn {
+      background: none; border: none; color: var(--text2); cursor: pointer;
+      padding: 10px 12px; border-radius: 8px; text-align: left; font-size: 14px;
+      display: flex; align-items: center; gap: 10px; transition: all 0.15s;
+      width: 100%;
+    }
+    .nav-btn:hover { background: var(--surface2); color: var(--text); }
+    .nav-btn.active { background: var(--accent); color: #fff; }
+    .nav-btn .icon { font-size: 16px; width: 20px; text-align: center; }
+    .nav-section { font-size: 10px; color: var(--text3); padding: 12px 12px 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ── MAIN ── */
+    .main { margin-left: 220px; padding: 32px; min-height: 100vh; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── PAGE HEADER ── */
+    .page-header { margin-bottom: 28px; }
+    .page-header h1 { font-size: 24px; font-weight: 700; color: var(--text); }
+    .page-header p { color: var(--text2); font-size: 14px; margin-top: 4px; }
+
+    /* ── STATS ROW ── */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .stat-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: var(--text); }
+    .stat-badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; width: fit-content; }
+    .badge-green { background: rgba(62,207,142,.15); color: var(--accent2); }
+    .badge-warn  { background: rgba(245,158,11,.15);  color: var(--warn); }
+    .badge-red   { background: rgba(239,68,68,.15);   color: var(--danger); }
+    .badge-blue  { background: rgba(108,99,255,.15);  color: var(--accent); }
+
+    /* ── TABLE ── */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; margin-bottom: 20px;
+    }
+    .card-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-title { font-size: 15px; font-weight: 600; color: var(--text); }
+    .card-body { padding: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    td { padding: 12px; font-size: 13px; color: var(--text); border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+    .tag { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 500; }
+
+    /* ── SERVICES HEALTH ── */
+    .services-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 28px; }
+    .svc-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    }
+    .svc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .svc-name { font-size: 15px; font-weight: 600; }
+    .svc-status { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-green { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+    .dot-red   { background: var(--danger); }
+    .dot-warn  { background: var(--warn); }
+    .svc-info { font-size: 12px; color: var(--text3); display: flex; flex-direction: column; gap: 6px; }
+    .svc-info span { display: flex; justify-content: space-between; }
+    .svc-info b { color: var(--text2); }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 16px; }
+    label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 6px; }
+    input, select {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; color: var(--text); font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .btn {
+      padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; border: none; transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--accent2); color: #0F1117; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* ── API TESTER ── */
+    .api-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .method-badge { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; min-width: 46px; text-align: center; }
+    .method-get  { background: rgba(62,207,142,.2);  color: var(--accent2); }
+    .method-post { background: rgba(108,99,255,.2);  color: var(--accent); }
+    .api-url { font-size: 13px; color: var(--text2); font-family: monospace; }
+    .response-box {
+      background: #0A0D14; border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px; font-family: monospace; font-size: 12px; color: var(--accent2);
+      max-height: 300px; overflow-y: auto; white-space: pre-wrap; margin-top: 12px;
+      display: none;
+    }
+    .response-box.visible { display: block; }
+
+    /* ── LOGS ── */
+    .log-line { padding: 8px 12px; border-radius: 6px; font-family: monospace; font-size: 12px; margin-bottom: 4px; }
+    .log-info  { background: rgba(62,207,142,.07); color: var(--accent2); }
+    .log-warn  { background: rgba(245,158,11,.07); color: var(--warn); }
+    .log-error { background: rgba(239,68,68,.07);  color: var(--danger); }
+
+    /* ── LOADER ── */
+    .loader { display: none; color: var(--text3); font-size: 13px; padding: 12px 0; }
+    .loader.visible { display: block; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">✈ SophieFly<span>Architecture Microservices</span></div>
+  <div class="nav-section">Dashboard</div>
+  <button class="nav-btn active" onclick="showPage('overview')"><span class="icon">⬡</span> Vue d'ensemble</button>
+  <button class="nav-btn" onclick="showPage('health')"><span class="icon">◉</span> Santé services</button>
+  <div class="nav-section">Données</div>
+  <button class="nav-btn" onclick="showPage('clients')"><span class="icon">👤</span> Clients</button>
+  <button class="nav-btn" onclick="showPage('vols')"><span class="icon">🛫</span> Vols</button>
+  <button class="nav-btn" onclick="showPage('personnel')"><span class="icon">👷</span> Personnel</button>
+  <div class="nav-section">Outils</div>
+  <button class="nav-btn" onclick="showPage('api')"><span class="icon">⚡</span> API Tester</button>
+  <button class="nav-btn" onclick="showPage('logs')"><span class="icon">📋</span> Logs système</button>
+  <button class="nav-btn" onclick="showPage('deploy')"><span class="icon">🚀</span> Déploiement</button>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ── OVERVIEW ── -->
+  <div id="page-overview" class="page active">
+    <div class="page-header">
+      <h1>Vue d'ensemble</h1>
+      <p>SI SophieFly — 4 microservices indépendants • 4 bases PostgreSQL isolées</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Services actifs</div>
+        <div class="stat-value" id="ov-services">—</div>
+        <div class="stat-badge badge-green">microservices</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Clients enregistrés</div>
+        <div class="stat-value" id="ov-clients">—</div>
+        <div class="stat-badge badge-blue">db_client</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Vols programmés</div>
+        <div class="stat-value" id="ov-vols">—</div>
+        <div class="stat-badge badge-blue">db_vol</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Personnel actif</div>
+        <div class="stat-value" id="ov-personnel">—</div>
+        <div class="stat-badge badge-blue">db_rh</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Architecture — Database per Service</span></div>
+      <div class="card-body">
+        <table>
+          <thead><tr><th>Service</th><th>Port</th><th>Base dédiée</th><th>Responsabilité</th><th>Statut</th></tr></thead>
+          <tbody id="ov-table">
+            <tr><td colspan="5" style="color:var(--text3);text-align:center">Chargement...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Règle fondamentale</span></div>
+      <div class="card-body" style="color:var(--text2);font-size:13px;line-height:1.8">
+        🔒 <b style="color:var(--text)">Aucune jointure SQL directe entre bases.</b> Toute communication inter-services passe par des appels API REST.<br/>
+        💡 Exemple : pour connaître l'agent ayant validé une réservation, <code style="color:var(--accent)">service-client</code> appelle <code style="color:var(--accent2)">GET :3003/personnel/:id</code> — jamais une FK SQL vers <code>db_rh</code>.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HEALTH ── -->
+  <div id="page-health" class="page">
+    <div class="page-header"><h1>Santé des services</h1><p>État en temps réel des 4 microservices</p></div>
+    <div class="services-grid" id="health-grid">
+      <div class="svc-card"><div style="color:var(--text3)">Chargement...</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="loadHealth()">↻ Actualiser</button>
+  </div>
+
+  <!-- ── CLIENTS ── -->
+  <div id="page-clients" class="page">
+    <div class="page-header"><h1>Clients</h1><p>service-client:3001 — base db_client (PostgreSQL)</p></div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header"><span class="card-title">Ajouter un client</span></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Nom</label><input id="c-nom" placeholder="Kouassi"/></div>
+          <div class="form-group"><label>Prénom</label><input id="c-prenom" placeholder="Jean"/></div>
+          <div class="form-group"><label>Email</label><input id="c-email" placeholder="jean@mail.ci"/></div>
+          <div class="form-group"><label>Téléphone</label><input id="c-tel" placeholder="+225 07 ..."/></div>
+        </div>
+        <button class="btn btn-success" onclick="addClient()">+ Ajouter</button>
+        <div id="c-msg" style="font-size:13px;margin-top:10px;color:var(--accent2)"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Liste des clients</span>
+        <button class="btn btn-primary btn-sm" onclick="loadClients()">↻ Actualiser</button>
+      </div>
+      <div class="card-body">
+        <div class="loader" id="clients-loader">Chargement...</div>
+        <table><thead><tr><th>ID</th><th>Nom</th><th>Email</th><th>Fidélité</th><th>Points</th></tr></thead>
+        <tbody id="clients-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VOLS ── -->
+  <div id="page-vols" class="page">
+    <div class="page-header"><h1>Vols</h1><p>service-vol:3002 — base db_vol (PostgreSQL)</p></div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Liste des vols</span>
+        <button class="btn btn-primary btn-sm" onclick="loadVols()">↻ Actualiser</button>
+      </div>
+      <div class="card-body">
+        <div class="loader" id="vols-loader">Chargement...</div>
+        <table><thead><tr><th>N° Vol</th><th>Départ</th><th>Arrivée</th><th>Avion</th><th>Départ (heure)</th><th>Statut</th><th>Prix base</th></tr></thead>
+        <tbody id="vols-table"></tbody></table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="card-header"><span class="card-title">Planning d'un pilote</span></div>
+      <div class="card-body">
+        <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:16px">
+          <div class="form-group" style="margin:0;flex:1"><label>ID du pilote</label><input id="pilote-id" placeholder="1" type="number"/></div>
+          <button class="btn btn-primary" onclick="loadPlanning()">Voir le planning</button>
+        </div>
+        <table><thead><tr><th>N° Vol</th><th>Départ</th><th>Arrivée</th><th>Heure départ</th><th>Rôle</th><th>Statut</th></tr></thead>
+        <tbody id="planning-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PERSONNEL ── -->
+  <div id="page-personnel" class="page">
+    <div class="page-header"><h1>Personnel</h1><p>service-rh:3003 — base db_rh (PostgreSQL isolée de db_vol)</p></div>
+    <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="loadPersonnel('')">Tous</button>
+      <button class="btn btn-sm" style="background:var(--surface2);color:var(--text)" onclick="loadPersonnel('PILOTE')">✈ Pilotes</button>
+      <button class="btn btn-sm" style="background:var(--surface2);color:var(--text)" onclick="loadPersonnel('HOTESSE')">🎀 Hôtesses</button>
+      <button class="btn btn-sm" style="background:var(--surface2);color:var(--text)" onclick="loadPersonnel('AGENT_SOL')">🔧 Sol</button>
+      <button class="btn btn-sm" style="background:var(--surface2);color:var(--text)" onclick="loadPersonnel('MAINTENANCE')">⚙ Maintenance</button>
+      <button class="btn btn-sm" style="background:var(--surface2);color:var(--text)" onclick="loadPersonnel('ADMIN_SI')">💻 Admin SI</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title" id="personnel-title">Tout le personnel</span></div>
+      <div class="card-body">
+        <div class="loader" id="personnel-loader">Chargement...</div>
+        <table><thead><tr><th>ID</th><th>Nom</th><th>Prénom</th><th>Type</th><th>Qualification</th></tr></thead>
+        <tbody id="personnel-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── API TESTER ── -->
+  <div id="page-api" class="page">
+    <div class="page-header"><h1>API Tester</h1><p>Testez directement tous les endpoints de vos 4 microservices</p></div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Endpoints disponibles</span></div>
+      <div class="card-body">
+        <div id="api-list"></div>
+        <div id="api-response" class="response-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LOGS ── -->
+  <div id="page-logs" class="page">
+    <div class="page-header"><h1>Logs système</h1><p>service-infra:3004 — base db_infra</p></div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <button class="btn btn-sm btn-primary" onclick="loadLogs('')">Tous</button>
+      <button class="btn btn-sm" style="background:var(--surface2);color:var(--accent2)" onclick="loadLogs('INFO')">INFO</button>
+      <button class="btn btn-sm" style="background:var(--surface2);color:var(--warn)" onclick="loadLogs('WARN')">WARN</button>
+      <button class="btn btn-sm" style="background:var(--surface2);color:var(--danger)" onclick="loadLogs('ERROR')">ERROR</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Journal d'événements</span></div>
+      <div class="card-body" id="logs-container">
+        <div style="color:var(--text3)">Cliquer sur un filtre pour charger les logs...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DEPLOY ── -->
+  <div id="page-deploy" class="page">
+    <div class="page-header"><h1>Déploiement</h1><p>Démonstration du pattern microservices — déployer un service sans arrêter les autres</p></div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header"><span class="card-title">Lancer un déploiement</span></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Service à déployer</label>
+            <select id="d-service">
+              <option value="service-client">service-client</option>
+              <option value="service-vol">service-vol</option>
+              <option value="service-rh">service-rh</option>
+              <option value="service-infra">service-infra</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Version</label><input id="d-version" placeholder="v1.1.0"/></div>
+        </div>
+        <button class="btn btn-success" onclick="doDeploy()">🚀 Déployer ce service uniquement</button>
+        <div id="d-result" class="response-box" style="margin-top:14px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Historique des déploiements</span></div>
+      <div class="card-body">
+        <div class="loader" id="deploy-loader">Chargement...</div>
+        <table><thead><tr><th>Service</th><th>Version</th><th>Déployé par</th><th>Date</th><th>Statut</th></tr></thead>
+        <tbody id="deploy-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── Config API ────────────────────────────────────────────────────────────────
+const API = {
+  client: 'http://localhost:3001',
+  vol:    'http://localhost:3002',
+  rh:     'http://localhost:3003',
+  infra:  'http://localhost:3004',
+};
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'overview')  loadOverview();
+  if (name === 'health')    loadHealth();
+  if (name === 'clients')   loadClients();
+  if (name === 'vols')      loadVols();
+  if (name === 'personnel') loadPersonnel('');
+  if (name === 'api')       buildApiList();
+  if (name === 'deploy')    loadDeploys();
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+async function apiFetch(url) {
+  try {
+    const res = await fetch(url);
+    return await res.json();
+  } catch { return null; }
+}
+
+function statusTag(s) {
+  if (!s || s === 'DOWN' || s === 'UNREACHABLE') return `<span class="tag badge-red">${s||'ERREUR'}</span>`;
+  if (s === 'RETARDE' || s === 'EN_ATTENTE')      return `<span class="tag badge-warn">${s}</span>`;
+  if (s === 'UP' || s === 'CONFIRMEE' || s === 'PROGRAMME' || s === 'SUCCES' || s === 'PAYE' || s === 'APPROUVE') return `<span class="tag badge-green">${s}</span>`;
+  if (s === 'ANNULEE' || s === 'ECHEC')            return `<span class="tag badge-red">${s}</span>`;
+  return `<span class="tag" style="background:var(--surface2);color:var(--text2)">${s}</span>`;
+}
+
+function fmt(dt) {
+  if (!dt) return '—';
+  return new Date(dt).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+// ── OVERVIEW ──────────────────────────────────────────────────────────────────
+async function loadOverview() {
+  const [clients, vols, personnel, services] = await Promise.all([
+    apiFetch(API.client + '/clients'),
+    apiFetch(API.vol   + '/vols'),
+    apiFetch(API.rh    + '/personnel'),
+    apiFetch(API.infra + '/services'),
+  ]);
+
+  document.getElementById('ov-services').textContent  = '4 / 4';
+  document.getElementById('ov-clients').textContent   = clients?.count  ?? '—';
+  document.getElementById('ov-vols').textContent      = vols?.count     ?? '—';
+  document.getElementById('ov-personnel').textContent = personnel?.count ?? '—';
+
+  const rows = [
+    { name: 'service-client', port: 3001, db: 'db_client', resp: 'Clients, réservations, bagages', ok: !!clients },
+    { name: 'service-vol',    port: 3002, db: 'db_vol',    resp: 'Vols, avions, équipages, plannings', ok: !!vols },
+    { name: 'service-rh',     port: 3003, db: 'db_rh',     resp: 'Personnel, salaires, congés', ok: !!personnel },
+    { name: 'service-infra',  port: 3004, db: 'db_infra',  resp: 'Monitoring, logs, déploiements', ok: !!services },
+  ];
+  document.getElementById('ov-table').innerHTML = rows.map(r => `
+    <tr>
+      <td><code style="color:var(--accent)">${r.name}</code></td>
+      <td><code style="color:var(--text2)">:${r.port}</code></td>
+      <td><code style="color:var(--accent2)">${r.db}</code></td>
+      <td style="color:var(--text2)">${r.resp}</td>
+      <td>${statusTag(r.ok ? 'UP' : 'DOWN')}</td>
+    </tr>
+  `).join('');
+}
+
+// ── HEALTH ────────────────────────────────────────────────────────────────────
+async function loadHealth() {
+  const svcs = [
+    { name: 'service-client', url: API.client + '/health', color: '#6C63FF', port: 3001, db: 'db_client' },
+    { name: 'service-vol',    url: API.vol    + '/health', color: '#3ECF8E', port: 3002, db: 'db_vol' },
+    { name: 'service-rh',     url: API.rh     + '/health', color: '#F59E0B', port: 3003, db: 'db_rh' },
+    { name: 'service-infra',  url: API.infra  + '/health', color: '#EF4444', port: 3004, db: 'db_infra' },
+  ];
+
+  document.getElementById('health-grid').innerHTML = svcs.map(s =>
+    `<div class="svc-card"><div class="svc-header">
+      <span class="svc-name" style="color:${s.color}">${s.name}</span>
+      <span class="svc-status"><span class="dot dot-warn"></span> Vérification...</span>
+     </div>
+     <div class="svc-info" id="hc-${s.name}"><span>Connexion en cours...</span></div>
+    </div>`
+  ).join('');
+
+  await Promise.all(svcs.map(async s => {
+    const data = await apiFetch(s.url);
+    const el = document.getElementById('hc-' + s.name);
+    const dotEl = el.closest('.svc-card').querySelector('.dot');
+    const lblEl = el.closest('.svc-card').querySelector('.svc-status span:last-child');
+    if (data && data.status === 'UP') {
+      dotEl.className = 'dot dot-green';
+      lblEl.textContent = 'UP';
+      el.innerHTML = `
+        <span><b>Port</b> :${s.port}</span>
+        <span><b>Base</b> ${s.db} ✓</span>
+      `;
+    } else {
+      dotEl.className = 'dot dot-red';
+      lblEl.textContent = 'DOWN';
+      el.innerHTML = `<span style="color:var(--danger)">Service injoignable — vérifier docker-compose up</span>`;
+    }
+  }));
+}
+
+// ── CLIENTS ───────────────────────────────────────────────────────────────────
+async function loadClients() {
+  document.getElementById('clients-loader').classList.add('visible');
+  const data = await apiFetch(API.client + '/clients');
+  document.getElementById('clients-loader').classList.remove('visible');
+  if (!data) { document.getElementById('clients-table').innerHTML = `<tr><td colspan="5" style="color:var(--danger)">Service indisponible</td></tr>`; return; }
+  document.getElementById('clients-table').innerHTML = data.clients.map(c => `
+    <tr>
+      <td style="color:var(--text3)">#${c.id}</td>
+      <td><b>${c.nom} ${c.prenom}</b></td>
+      <td style="color:var(--text2)">${c.email}</td>
+      <td>${statusTag(c.niveau_fidelite)}</td>
+      <td style="color:var(--accent)">${c.points_fidelite} pts</td>
+    </tr>
+  `).join('');
+}
+
+async function addClient() {
+  const nom = document.getElementById('c-nom').value;
+  const prenom = document.getElementById('c-prenom').value;
+  const email = document.getElementById('c-email').value;
+  const telephone = document.getElementById('c-tel').value;
+  if (!nom || !prenom || !email) { document.getElementById('c-msg').style.color = 'var(--danger)'; document.getElementById('c-msg').textContent = '⚠ Nom, prénom et email requis.'; return; }
+  try {
+    const res = await fetch(API.client + '/clients', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nom, prenom, email, telephone })
+    });
+    const data = await res.json();
+    document.getElementById('c-msg').style.color = 'var(--accent2)';
+    document.getElementById('c-msg').textContent = `✓ Client "${data.prenom} ${data.nom}" créé (ID: ${data.id})`;
+    loadClients();
+  } catch { document.getElementById('c-msg').style.color='var(--danger)'; document.getElementById('c-msg').textContent='✗ Erreur — service-client indisponible'; }
+}
+
+// ── VOLS ──────────────────────────────────────────────────────────────────────
+async function loadVols() {
+  document.getElementById('vols-loader').classList.add('visible');
+  const data = await apiFetch(API.vol + '/vols');
+  document.getElementById('vols-loader').classList.remove('visible');
+  if (!data) { document.getElementById('vols-table').innerHTML = `<tr><td colspan="7" style="color:var(--danger)">Service indisponible</td></tr>`; return; }
+  document.getElementById('vols-table').innerHTML = data.vols.map(v => `
+    <tr>
+      <td><b style="color:var(--accent)">${v.numero_vol}</b></td>
+      <td>${v.aeroport_depart}</td>
+      <td>${v.aeroport_arrivee}</td>
+      <td style="color:var(--text2)">${v.modele}</td>
+      <td style="color:var(--text2)">${fmt(v.heure_depart)}</td>
+      <td>${statusTag(v.statut)}</td>
+      <td style="color:var(--accent2)">${Number(v.prix_base).toLocaleString('fr-FR')} FCFA</td>
+    </tr>
+  `).join('');
+}
+
+async function loadPlanning() {
+  const id = document.getElementById('pilote-id').value;
+  if (!id) return;
+  const data = await apiFetch(API.vol + '/planning/' + id);
+  if (!data || !data.planning) { document.getElementById('planning-table').innerHTML = `<tr><td colspan="6" style="color:var(--danger)">Aucun planning trouvé</td></tr>`; return; }
+  document.getElementById('planning-table').innerHTML = data.planning.length
+    ? data.planning.map(p => `<tr>
+        <td><b style="color:var(--accent)">${p.numero_vol}</b></td>
+        <td>${p.aeroport_depart}</td><td>${p.aeroport_arrivee}</td>
+        <td style="color:var(--text2)">${fmt(p.heure_depart)}</td>
+        <td><span class="tag badge-blue">${p.role}</span></td>
+        <td>${statusTag(p.statut)}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="6" style="color:var(--text3)">Aucun vol assigné à ce pilote</td></tr>`;
+}
+
+// ── PERSONNEL ─────────────────────────────────────────────────────────────────
+async function loadPersonnel(type) {
+  document.getElementById('personnel-loader').classList.add('visible');
+  document.getElementById('personnel-title').textContent = type ? `Personnel — ${type}` : 'Tout le personnel';
+  const url = API.rh + '/personnel' + (type ? '?type=' + type : '');
+  const data = await apiFetch(url);
+  document.getElementById('personnel-loader').classList.remove('visible');
+  if (!data) { document.getElementById('personnel-table').innerHTML = `<tr><td colspan="5" style="color:var(--danger)">Service indisponible</td></tr>`; return; }
+  document.getElementById('personnel-table').innerHTML = data.personnel.map(p => `
+    <tr>
+      <td style="color:var(--text3)">#${p.id}</td>
+      <td><b>${p.nom}</b></td>
+      <td>${p.prenom}</td>
+      <td>${statusTag(p.type_personnel)}</td>
+      <td style="color:var(--text2);font-size:12px">${p.qualification || '—'}</td>
+    </tr>
+  `).join('');
+}
+
+// ── API TESTER ────────────────────────────────────────────────────────────────
+function buildApiList() {
+  const endpoints = [
+    { method:'GET',  url: API.client+'/clients',          label:'GET /clients' },
+    { method:'GET',  url: API.client+'/reservations',     label:'GET /reservations' },
+    { method:'GET',  url: API.vol+'/vols',                label:'GET /vols' },
+    { method:'GET',  url: API.vol+'/planning/1',          label:'GET /planning/1 (pilote #1)' },
+    { method:'GET',  url: API.rh+'/personnel',            label:'GET /personnel' },
+    { method:'GET',  url: API.rh+'/salaire/1',            label:'GET /salaire/1' },
+    { method:'GET',  url: API.infra+'/health',            label:'GET /health (global)' },
+    { method:'GET',  url: API.infra+'/services',          label:'GET /services' },
+    { method:'GET',  url: API.infra+'/logs',              label:'GET /logs' },
+  ];
+  document.getElementById('api-list').innerHTML = endpoints.map((e, i) => `
+    <div class="api-row">
+      <span class="method-badge method-${e.method.toLowerCase()}">${e.method}</span>
+      <span class="api-url">${e.label}</span>
+      <button class="btn btn-primary btn-sm" onclick="callApi(${i})">Tester</button>
+    </div>
+  `).join('');
+  window._apiEndpoints = endpoints;
+}
+
+async function callApi(i) {
+  const e = window._apiEndpoints[i];
+  const box = document.getElementById('api-response');
+  box.classList.remove('visible');
+  box.textContent = 'Chargement...';
+  box.classList.add('visible');
+  const data = await apiFetch(e.url);
+  box.textContent = JSON.stringify(data, null, 2);
+}
+
+// ── LOGS ──────────────────────────────────────────────────────────────────────
+async function loadLogs(niveau) {
+  const url = API.infra + '/logs' + (niveau ? '?niveau=' + niveau : '');
+  const data = await apiFetch(url);
+  const container = document.getElementById('logs-container');
+  if (!data) { container.innerHTML = `<div style="color:var(--danger)">service-infra indisponible</div>`; return; }
+  container.innerHTML = data.logs.map(l => `
+    <div class="log-line log-${l.niveau.toLowerCase()}">
+      <span style="opacity:.6">${fmt(l.created_at)}</span>
+      &nbsp;[<b>${l.service}</b>]&nbsp;
+      <span class="tag badge-${l.niveau==='INFO'?'green':l.niveau==='WARN'?'warn':'red'}">${l.niveau}</span>
+      &nbsp;${l.message}
+    </div>
+  `).join('');
+}
+
+// ── DEPLOY ────────────────────────────────────────────────────────────────────
+async function loadDeploys() {
+  document.getElementById('deploy-loader').classList.add('visible');
+  const data = await apiFetch(API.infra + '/services');
+  document.getElementById('deploy-loader').classList.remove('visible');
+  if (!data) { document.getElementById('deploy-table').innerHTML=`<tr><td colspan="5" style="color:var(--danger)">Service indisponible</td></tr>`; return; }
+  document.getElementById('deploy-table').innerHTML = data.derniers_deployments.map(d => `
+    <tr>
+      <td><code style="color:var(--accent)">${d.service}</code></td>
+      <td><code style="color:var(--text2)">${d.version}</code></td>
+      <td>${d.deploye_par || '—'}</td>
+      <td style="color:var(--text3)">${fmt(d.created_at)}</td>
+      <td>${statusTag(d.statut)}</td>
+    </tr>
+  `).join('');
+}
+
+async function doDeploy() {
+  const service = document.getElementById('d-service').value;
+  const version = document.getElementById('d-version').value || 'v1.1.0';
+  const box = document.getElementById('d-result');
+  box.classList.remove('visible'); box.textContent = 'Déploiement en cours...'; box.classList.add('visible');
+  try {
+    const res = await fetch(API.infra + '/deploy', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ service, version, deploye_par: 'admin.si' })
+    });
+    const data = await res.json();
+    box.textContent = JSON.stringify(data, null, 2);
+    loadDeploys();
+  } catch { box.textContent = '✗ Erreur — service-infra indisponible'; }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+loadOverview();
+</script>
+</body>
+</html>

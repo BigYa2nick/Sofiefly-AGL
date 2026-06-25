@@ -1,0 +1,177 @@
+version: '3.8'
+
+services:
+
+  # ── SERVICE CLIENT ───────────────────────────────────────────────────────────
+  service-client:
+    build: ./service-client
+    container_name: sophiefly_service_client
+    ports:
+      - "3001:3001"
+    environment:
+      - DB_HOST=db_client
+      - DB_PORT=5432
+      - DB_NAME=db_client
+      - DB_USER=sophiefly
+      - DB_PASSWORD=sophiefly2025
+      - PORT=3001
+    depends_on:
+      db_client:
+        condition: service_healthy
+    networks:
+      - sophiefly_net
+    restart: on-failure
+
+  db_client:
+    image: postgres:15-alpine
+    container_name: sophiefly_db_client
+    environment:
+      - POSTGRES_DB=db_client
+      - POSTGRES_USER=sophiefly
+      - POSTGRES_PASSWORD=sophiefly2025
+    volumes:
+      - ./service-client/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_client_data:/var/lib/postgresql/data
+    networks:
+      - sophiefly_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sophiefly -d db_client"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── SERVICE VOL ──────────────────────────────────────────────────────────────
+  service-vol:
+    build: ./service-vol
+    container_name: sophiefly_service_vol
+    ports:
+      - "3002:3002"
+    environment:
+      - DB_HOST=db_vol
+      - DB_PORT=5432
+      - DB_NAME=db_vol
+      - DB_USER=sophiefly
+      - DB_PASSWORD=sophiefly2025
+      - PORT=3002
+    depends_on:
+      db_vol:
+        condition: service_healthy
+    networks:
+      - sophiefly_net
+    restart: on-failure
+
+  db_vol:
+    image: postgres:15-alpine
+    container_name: sophiefly_db_vol
+    environment:
+      - POSTGRES_DB=db_vol
+      - POSTGRES_USER=sophiefly
+      - POSTGRES_PASSWORD=sophiefly2025
+    volumes:
+      - ./service-vol/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_vol_data:/var/lib/postgresql/data
+    networks:
+      - sophiefly_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sophiefly -d db_vol"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── SERVICE RH ───────────────────────────────────────────────────────────────
+  service-rh:
+    build: ./service-rh
+    container_name: sophiefly_service_rh
+    ports:
+      - "3003:3003"
+    environment:
+      - DB_HOST=db_rh
+      - DB_PORT=5432
+      - DB_NAME=db_rh
+      - DB_USER=sophiefly
+      - DB_PASSWORD=sophiefly2025
+      - PORT=3003
+    depends_on:
+      db_rh:
+        condition: service_healthy
+    networks:
+      - sophiefly_net
+    restart: on-failure
+
+  db_rh:
+    image: postgres:15-alpine
+    container_name: sophiefly_db_rh
+    environment:
+      - POSTGRES_DB=db_rh
+      - POSTGRES_USER=sophiefly
+      - POSTGRES_PASSWORD=sophiefly2025
+    volumes:
+      - ./service-rh/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_rh_data:/var/lib/postgresql/data
+    networks:
+      - sophiefly_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sophiefly -d db_rh"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── SERVICE INFRA ────────────────────────────────────────────────────────────
+  service-infra:
+    build: ./service-infra
+    container_name: sophiefly_service_infra
+    ports:
+      - "3004:3004"
+    environment:
+      - DB_HOST=db_infra
+      - DB_PORT=5432
+      - DB_NAME=db_infra
+      - DB_USER=sophiefly
+      - DB_PASSWORD=sophiefly2025
+      - PORT=3004
+    depends_on:
+      db_infra:
+        condition: service_healthy
+    networks:
+      - sophiefly_net
+    restart: on-failure
+
+  db_infra:
+    image: postgres:15-alpine
+    container_name: sophiefly_db_infra
+    environment:
+      - POSTGRES_DB=db_infra
+      - POSTGRES_USER=sophiefly
+      - POSTGRES_PASSWORD=sophiefly2025
+    volumes:
+      - ./service-infra/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_infra_data:/var/lib/postgresql/data
+    networks:
+      - sophiefly_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sophiefly -d db_infra"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      
+## ── FRONTEND ────────────────────────────────────────────────────────────────
+
+  frontend:
+    build: ./frontend
+    container_name: sophiefly_frontend
+    ports:
+      - "3000:3000"
+    networks:
+      - sophiefly_net
+    restart: on-failure
+
+networks:
+  sophiefly_net:
+    driver: bridge
+
+volumes:
+  db_client_data:
+  db_vol_data:
+  db_rh_data:
+  db_infra_data:
+
